@@ -16,8 +16,7 @@ if ( ! is_array( $existing_steps ) ) {
 $steps_text = implode( PHP_EOL, $existing_steps );
 ?>
 <div class="pragathoys-recipes-dashboard">
-	<h2><?php esc_html_e( 'Recipe Dashboard', 'pragathoys-recipes' ); ?></h2>
-
+	
 	<?php if ( ! empty( $_GET['recipe_saved'] ) ) : ?>
 		<p class="pragathoys-message success"><?php esc_html_e( 'Your recipe was saved successfully.', 'pragathoys-recipes' ); ?></p>
 	<?php endif; ?>

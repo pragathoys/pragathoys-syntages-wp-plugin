@@ -12,13 +12,14 @@ defined( 'ABSPATH' ) || exit;
 define( 'PRAGATHOYS_RECIPES_PLUGIN_FILE', __FILE__ );
 define( 'PRAGATHOYS_RECIPES_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PRAGATHOYS_RECIPES_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'PRAGATHOYS_RECIPES_VERSION', '1.0.0' );
 
 require_once PRAGATHOYS_RECIPES_PLUGIN_DIR . 'includes/class-pragathoys-recipes.php';
 
 register_activation_hook( __FILE__, array( 'Pragathoys_Recipes', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'Pragathoys_Recipes', 'deactivate' ) );
 
-add_action( 'plugins_loaded', array( 'Pragathoys_Recipes', 'instance' ) );
+Pragathoys_Recipes::instance();
 add_action( 'init', function () {
 	load_plugin_textdomain( 'pragathoys-recipes', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 } );
