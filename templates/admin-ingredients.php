@@ -6,7 +6,7 @@
 		<form method="post">
 			<?php wp_nonce_field( 'pragathoys_ingredient_admin', 'pragathoys_ingredient_admin_nonce' ); ?>
 			<input type="hidden" name="pragathoys_ingredient_action" value="add_ingredient" />
-			<input type="text" name="ingredient_name" placeholder="e.g. Saffron" />
+			<input type="text" name="ingredient_name" placeholder="<?php echo esc_attr__( 'e.g. Saffron', 'pragathoys-recipes' ); ?>" />
 			<button type="submit"><?php esc_html_e( 'Add Ingredient', 'pragathoys-recipes' ); ?></button>
 		</form>
 	</div>

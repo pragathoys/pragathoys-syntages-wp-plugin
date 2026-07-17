@@ -34,26 +34,37 @@ $steps_text = implode( PHP_EOL, $existing_steps );
 		<p class="pragathoys-message success"><?php esc_html_e( 'Your ingredient suggestion was submitted for review.', 'pragathoys-recipes' ); ?></p>
 	<?php endif; ?>
 
-	<div class="pragathoys-summary">
-		<div class="pragathoys-card">
-			<h3><?php esc_html_e( 'Your totals', 'pragathoys-recipes' ); ?></h3>
-			<p><?php printf( esc_html__( 'Total recipes: %d', 'pragathoys-recipes' ), absint( $stats['total'] ) ); ?></p>
-			<p><?php printf( esc_html__( 'Published: %d', 'pragathoys-recipes' ), absint( $stats['published'] ) ); ?></p>
-			<p><?php printf( esc_html__( 'Drafts: %d', 'pragathoys-recipes' ), absint( $stats['draft'] ) ); ?></p>
+	<?php $recipe_error = isset( $_GET['recipe_error'] ) ? sanitize_text_field( wp_unslash( $_GET['recipe_error'] ) ) : ''; if ( ! empty( $recipe_error ) ) : $recipe_error_messages = array_filter( array_map( 'trim', explode( '|', $recipe_error ) ) ); ?>
+		<div class="pragathoys-message error">
+			<p><?php esc_html_e( 'Please correct the following issues:', 'pragathoys-recipes' ); ?></p>
+			<ul class="pragathoys-error-list">
+				<?php foreach ( $recipe_error_messages as $message ) : ?>
+					<li><?php echo esc_html( $message ); ?></li>
+				<?php endforeach; ?>
+			</ul>
 		</div>
-	</div>
+	<?php endif; ?>
 
-	<div class="pragathoys-card-inline">
-		<h3><?php esc_html_e( 'Quick Links', 'pragathoys-recipes' ); ?></h3>
+	<div class="pragathoys-card-inline">		
 		<div class="pragathoys-links-row">
-			<a href="#recipe-list-section"><?php esc_html_e( 'List Recipes', 'pragathoys-recipes' ); ?></a>
-			<a href="#recipe-form-section"><?php esc_html_e( 'Add New Recipe', 'pragathoys-recipes' ); ?></a>
-			<a href="#ingredient-suggestion-section"><?php esc_html_e( 'Suggest Ingredient', 'pragathoys-recipes' ); ?></a>
+			<a href="<?php echo esc_url( $list_page ); ?>"><?php esc_html_e( 'List Recipes', 'pragathoys-recipes' ); ?></a>
+			<a href="<?php echo esc_url( $add_page ); ?>"><?php esc_html_e( 'Add New Recipe', 'pragathoys-recipes' ); ?></a>
+			<a href="<?php echo esc_url( $suggest_page ); ?>"><?php esc_html_e( 'Suggest Ingredient', 'pragathoys-recipes' ); ?></a>
 		</div>
 	</div>
 
+	<div class="pragathoys-summary">
+		<div class="pragathoys-card">			
+			<div><?php printf( esc_html__( 'Total recipes: %d', 'pragathoys-recipes' ), absint( $stats['total'] ) ); ?></div>
+			<div><?php printf( esc_html__( 'Published: %d', 'pragathoys-recipes' ), absint( $stats['published'] ) ); ?></div>
+			<div><?php printf( esc_html__( 'Drafts: %d', 'pragathoys-recipes' ), absint( $stats['draft'] ) ); ?></div>
+		</div>
+	</div>
+
+	<?php if ( $show_form ) : ?>
 	<div class="pragathoys-form-card" id="recipe-form-section">
 		<h3><?php echo $editing_recipe ? esc_html__( 'Edit Recipe', 'pragathoys-recipes' ) : esc_html__( 'Create a New Recipe', 'pragathoys-recipes' ); ?></h3>
+		<p class="pragathoys-form-hint"><?php esc_html_e( 'Required fields are marked with *', 'pragathoys-recipes' ); ?></p>
 		<form method="post" class="pragathoys-recipe-form" enctype="multipart/form-data">
 			<?php wp_nonce_field( 'pragathoys_recipe_form', 'pragathoys_recipe_nonce' ); ?>
 			<input type="hidden" name="pragathoys_recipe_action" value="save_recipe" />
@@ -143,31 +154,51 @@ $steps_text = implode( PHP_EOL, $existing_steps );
 			</div>
 
 			<div class="pragathoys-card-inline">
-				<h4><?php esc_html_e( 'Ingredients', 'pragathoys-recipes' ); ?></h4>
+				<h4><?php esc_html_e( 'Ingredients', 'pragathoys-recipes' ); ?> <span class="pragathoys-required">*</span></h4>
 				<div id="ingredient-rows">
 					<?php foreach ( $ingredient_rows as $index => $row ) : ?>
 						<div class="ingredient-row">
-							<input type="text" name="ingredient_amount[]" value="<?php echo esc_attr( $row['amount'] ?? '' ); ?>" placeholder="500" />
-							<input type="text" name="ingredient_unit[]" value="<?php echo esc_attr( $row['unit'] ?? '' ); ?>" placeholder="g" />
-							<input type="text" name="ingredient_name[]" value="<?php echo esc_attr( $row['name'] ?? '' ); ?>" placeholder="Flour" />
-							<input type="text" name="ingredient_notes[]" value="<?php echo esc_attr( $row['notes'] ?? '' ); ?>" placeholder="Optional notes" />
+							<input type="text" name="ingredient_amount[]" value="<?php echo esc_attr( $row['amount'] ?? '' ); ?>" placeholder="<?php echo esc_attr__( '500', 'pragathoys-recipes' ); ?>" />
+							<input type="text" name="ingredient_unit[]" value="<?php echo esc_attr( $row['unit'] ?? '' ); ?>" placeholder="<?php echo esc_attr__( 'g', 'pragathoys-recipes' ); ?>" />
+							<input type="text" name="ingredient_name[]" value="<?php echo esc_attr( $row['name'] ?? '' ); ?>" placeholder="<?php echo esc_attr__( 'Flour', 'pragathoys-recipes' ); ?>" class="ingredient-autocomplete" list="ingredient-options" />
+							<input type="text" name="ingredient_notes[]" value="<?php echo esc_attr( $row['notes'] ?? '' ); ?>" placeholder="<?php echo esc_attr__( 'Optional notes', 'pragathoys-recipes' ); ?>" />
+							<button type="button" class="secondary remove-ingredient-row"><?php esc_html_e( 'Remove', 'pragathoys-recipes' ); ?></button>
 						</div>
 					<?php endforeach; ?>
 					<?php if ( empty( $ingredient_rows ) ) : ?>
 						<div class="ingredient-row">
-							<input type="text" name="ingredient_amount[]" placeholder="500" />
-							<input type="text" name="ingredient_unit[]" placeholder="g" />
-							<input type="text" name="ingredient_name[]" placeholder="Flour" />
-							<input type="text" name="ingredient_notes[]" placeholder="Optional notes" />
+							<input type="text" name="ingredient_amount[]" placeholder="<?php echo esc_attr__( '500', 'pragathoys-recipes' ); ?>" />
+							<input type="text" name="ingredient_unit[]" placeholder="<?php echo esc_attr__( 'g', 'pragathoys-recipes' ); ?>" />
+							<input type="text" name="ingredient_name[]" placeholder="<?php echo esc_attr__( 'Flour', 'pragathoys-recipes' ); ?>" class="ingredient-autocomplete" list="ingredient-options" />
+							<input type="text" name="ingredient_notes[]" placeholder="<?php echo esc_attr__( 'Optional notes', 'pragathoys-recipes' ); ?>" />
+							<button type="button" class="secondary remove-ingredient-row"><?php esc_html_e( 'Remove', 'pragathoys-recipes' ); ?></button>
 						</div>
 					<?php endif; ?>
 				</div>
+				<datalist id="ingredient-options">
+					<?php foreach ( $approved_ingredients as $ingredient ) : ?>
+						<option value="<?php echo esc_attr( $ingredient->name ); ?>"></option>
+					<?php endforeach; ?>
+				</datalist>
 				<button type="button" class="secondary" id="add-ingredient-row"><?php esc_html_e( 'Add Ingredient', 'pragathoys-recipes' ); ?></button>
 			</div>
 
 			<div class="pragathoys-card-inline">
-				<h4><?php esc_html_e( 'Steps', 'pragathoys-recipes' ); ?></h4>
-				<textarea id="recipe_steps" name="recipe_steps" rows="6" placeholder="Enter each step on its own line"><?php echo esc_textarea( $steps_text ); ?></textarea>
+				<h4><?php esc_html_e( 'Steps', 'pragathoys-recipes' ); ?> <span class="pragathoys-required">*</span></h4>
+				<div id="recipe-steps-list">
+					<?php if ( ! empty( $existing_steps ) ) : foreach ( $existing_steps as $index => $step ) : ?>
+						<div class="step-row">
+							<textarea name="recipe_steps[]" rows="3" placeholder="<?php echo esc_attr( sprintf( __( 'Step %d', 'pragathoys-recipes' ), $index + 1 ) ); ?>"><?php echo esc_textarea( $step ); ?></textarea>
+							<button type="button" class="secondary remove-step-row"><?php esc_html_e( 'Remove', 'pragathoys-recipes' ); ?></button>
+						</div>
+					<?php endforeach; else : ?>
+						<div class="step-row">
+							<textarea name="recipe_steps[]" rows="3" placeholder="<?php echo esc_attr__( 'Step 1', 'pragathoys-recipes' ); ?>"></textarea>
+							<button type="button" class="secondary remove-step-row"><?php esc_html_e( 'Remove', 'pragathoys-recipes' ); ?></button>
+						</div>
+					<?php endif; ?>
+				</div>
+				<button type="button" class="secondary" id="add-step-row"><?php esc_html_e( 'Add Step', 'pragathoys-recipes' ); ?></button>
 			</div>
 
 			<div class="pragathoys-card-inline">
@@ -189,45 +220,65 @@ $steps_text = implode( PHP_EOL, $existing_steps );
 		</form>
 	</div>
 
+	<?php endif; ?>
+
+	<?php if ( $show_suggest ) : ?>
 	<div class="pragathoys-card-inline" id="ingredient-suggestion-section">
 		<h3><?php esc_html_e( 'Suggest a New Ingredient', 'pragathoys-recipes' ); ?></h3>
 		<form method="post" class="pragathoys-inline-request">
 			<?php wp_nonce_field( 'pragathoys_recipe_form', 'pragathoys_recipe_nonce' ); ?>
 			<input type="hidden" name="pragathoys_recipe_action" value="suggest_ingredient" />
-			<input type="text" name="ingredient_request_name" placeholder="e.g. Saffron" />
+			<input type="text" name="ingredient_request_name" placeholder="<?php echo esc_attr__( 'e.g. Saffron', 'pragathoys-recipes' ); ?>" />
 			<button type="submit"><?php esc_html_e( 'Request Ingredient', 'pragathoys-recipes' ); ?></button>
 		</form>
 	</div>
+	<?php endif; ?>
 
+	<?php if ( $show_list ) : ?>
 	<div class="pragathoys-list-card" id="recipe-list-section">
 		<h3><?php current_user_can( 'manage_options' ) ? esc_html_e( 'All Recipes', 'pragathoys-recipes' ) : esc_html_e( 'Your Recipes', 'pragathoys-recipes' ); ?></h3>
 		<?php if ( $recipes ) : ?>
-			<ul class="pragathoys-recipe-list">
-				<?php foreach ( $recipes as $recipe ) : ?>
-					<li>
-						<strong><?php echo esc_html( $recipe->post_title ); ?></strong>
-						<span class="pragathoys-meta"><?php echo esc_html( current_user_can( 'manage_options' ) ? get_the_author_meta( 'display_name', $recipe->post_author ) : '' ); ?> · <?php echo esc_html( $recipe->post_status ); ?></span>
-						<p><?php echo esc_html( wp_trim_words( wp_strip_all_tags( $recipe->post_content ), 20 ) ); ?></p>
-						<div class="pragathoys-actions">
-							<a href="<?php echo esc_url( add_query_arg( array( 'edit_recipe' => $recipe->ID ), home_url( add_query_arg( array(), wp_unslash( $_SERVER['REQUEST_URI'] ) ) ) ) ); ?>"><?php esc_html_e( 'Edit', 'pragathoys-recipes' ); ?></a>
-							<form method="post" class="inline-form">
-								<?php wp_nonce_field( 'pragathoys_recipe_form', 'pragathoys_recipe_nonce' ); ?>
-								<input type="hidden" name="pragathoys_recipe_action" value="toggle_publish" />
-								<input type="hidden" name="recipe_id" value="<?php echo esc_attr( $recipe->ID ); ?>" />
-								<button type="submit"><?php echo 'publish' === $recipe->post_status ? esc_html__( 'Unpublish', 'pragathoys-recipes' ) : esc_html__( 'Publish', 'pragathoys-recipes' ); ?></button>
-							</form>
-							<form method="post" class="inline-form">
-								<?php wp_nonce_field( 'pragathoys_recipe_form', 'pragathoys_recipe_nonce' ); ?>
-								<input type="hidden" name="pragathoys_recipe_action" value="delete_recipe" />
-								<input type="hidden" name="recipe_id" value="<?php echo esc_attr( $recipe->ID ); ?>" />
-								<button type="submit" class="danger"><?php esc_html_e( 'Delete', 'pragathoys-recipes' ); ?></button>
-							</form>
-						</div>
-					</li>
-				<?php endforeach; ?>
-			</ul>
+			<table class="pragathoys-recipe-table">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( 'Recipe', 'pragathoys-recipes' ); ?></th>
+						<th><?php esc_html_e( 'Status', 'pragathoys-recipes' ); ?></th>
+						<th><?php esc_html_e( 'Actions', 'pragathoys-recipes' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $recipes as $recipe ) : ?>
+						<tr>
+							<td>
+								<strong><?php echo esc_html( $recipe->post_title ); ?></strong>
+								<div class="pragathoys-meta"><?php echo esc_html( current_user_can( 'manage_options' ) ? get_the_author_meta( 'display_name', $recipe->post_author ) : '' ); ?></div>
+							</td>
+							<td><?php echo esc_html( 'publish' === $recipe->post_status ? __( 'Published', 'pragathoys-recipes' ) : __( 'Draft', 'pragathoys-recipes' ) ); ?></td>
+							<td>
+								<div class="pragathoys-actions">
+									<a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>" target="_blank"><?php esc_html_e( 'View', 'pragathoys-recipes' ); ?></a>
+									<a href="<?php echo esc_url( add_query_arg( array( 'edit_recipe' => $recipe->ID, 'pragathoys_view' => 'add' ), home_url( add_query_arg( array(), wp_unslash( $_SERVER['REQUEST_URI'] ) ) ) ) ); ?>"><?php esc_html_e( 'Edit', 'pragathoys-recipes' ); ?></a>
+									<form method="post" class="inline-form">
+										<?php wp_nonce_field( 'pragathoys_recipe_form', 'pragathoys_recipe_nonce' ); ?>
+										<input type="hidden" name="pragathoys_recipe_action" value="toggle_publish" />
+										<input type="hidden" name="recipe_id" value="<?php echo esc_attr( $recipe->ID ); ?>" />
+										<button type="submit"><?php echo 'publish' === $recipe->post_status ? esc_html__( 'Unpublish', 'pragathoys-recipes' ) : esc_html__( 'Publish', 'pragathoys-recipes' ); ?></button>
+									</form>
+									<form method="post" class="inline-form">
+										<?php wp_nonce_field( 'pragathoys_recipe_form', 'pragathoys_recipe_nonce' ); ?>
+										<input type="hidden" name="pragathoys_recipe_action" value="delete_recipe" />
+										<input type="hidden" name="recipe_id" value="<?php echo esc_attr( $recipe->ID ); ?>" />
+										<button type="submit" class="danger"><?php esc_html_e( 'Delete', 'pragathoys-recipes' ); ?></button>
+									</form>
+								</div>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
 		<?php else : ?>
 			<p><?php esc_html_e( 'No recipes to display yet.', 'pragathoys-recipes' ); ?></p>
 		<?php endif; ?>
 	</div>
+	<?php endif; ?>
 </div>

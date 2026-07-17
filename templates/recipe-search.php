@@ -42,15 +42,24 @@
 
 	<div class="pragathoys-search-results">
 		<?php if ( $results ) : ?>
-			<ul class="pragathoys-recipe-list">
-				<?php foreach ( $results as $recipe ) : ?>
-					<li>
-						<strong><?php echo esc_html( $recipe->post_title ); ?></strong>
-						<span class="pragathoys-meta"><?php echo esc_html( get_the_author_meta( 'display_name', $recipe->post_author ) ); ?></span>
-						<p><?php echo esc_html( wp_trim_words( wp_strip_all_tags( $recipe->post_content ), 24 ) ); ?></p>
-					</li>
-				<?php endforeach; ?>
-			</ul>
+			<table class="pragathoys-search-table">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( 'Recipe', 'pragathoys-recipes' ); ?></th>
+						<th><?php esc_html_e( 'Author', 'pragathoys-recipes' ); ?></th>
+						<th><?php esc_html_e( 'Summary', 'pragathoys-recipes' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $results as $recipe ) : ?>
+						<tr>
+							<td><a href="<?php echo esc_url( get_permalink( $recipe->ID ) ); ?>"><?php echo esc_html( $recipe->post_title ); ?></a></td>
+							<td><?php echo esc_html( get_the_author_meta( 'display_name', $recipe->post_author ) ); ?></td>
+							<td><?php echo esc_html( wp_trim_words( wp_strip_all_tags( $recipe->post_content ), 24 ) ); ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
 		<?php else : ?>
 			<p><?php esc_html_e( 'No recipes matched your filters.', 'pragathoys-recipes' ); ?></p>
 		<?php endif; ?>

@@ -19,3 +19,6 @@ register_activation_hook( __FILE__, array( 'Pragathoys_Recipes', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'Pragathoys_Recipes', 'deactivate' ) );
 
 add_action( 'plugins_loaded', array( 'Pragathoys_Recipes', 'instance' ) );
+add_action( 'init', function () {
+	load_plugin_textdomain( 'pragathoys-recipes', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+} );

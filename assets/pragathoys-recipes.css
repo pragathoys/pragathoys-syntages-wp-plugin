@@ -58,11 +58,17 @@
 	margin-top: 0.35rem;
 }
 
-.ingredient-row {
+.ingredient-row,
+.step-row {
 	display: grid;
-	grid-template-columns: 90px 90px 1fr 1fr;
+	grid-template-columns: 90px 90px 1fr 1fr auto;
 	gap: 0.5rem;
 	margin-bottom: 0.5rem;
+	align-items: start;
+}
+
+.step-row {
+	grid-template-columns: 1fr auto;
 }
 
 .pragathoys-inline-request {
@@ -98,6 +104,31 @@
 	border-bottom: 1px solid #e5e7eb;
 }
 
+.pragathoys-recipe-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.pragathoys-recipe-table th,
+.pragathoys-recipe-table td {
+	padding: 0.75rem;
+	border-bottom: 1px solid #e5e7eb;
+	text-align: left;
+	vertical-align: top;
+}
+
+.pragathoys-search-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.pragathoys-search-table th,
+.pragathoys-search-table td {
+	padding: 0.75rem;
+	border-bottom: 1px solid #e5e7eb;
+	text-align: left;
+}
+
 .pragathoys-actions,
 .inline-form {
 	display: inline-flex;
@@ -114,6 +145,30 @@
 	border-radius: 6px;
 }
 
+.pragathoys-message.error {
+	padding: 0.75rem;
+	background: #fef2f2;
+	color: #b91c1c;
+	border-radius: 6px;
+	margin-bottom: 1rem;
+}
+
+.pragathoys-required {
+	color: #dc2626;
+	font-weight: 700;
+}
+
+.pragathoys-form-hint {
+	font-size: 0.9rem;
+	color: #6b7280;
+	margin-bottom: 0.75rem;
+}
+
+.pragathoys-error-list {
+	margin: 0.25rem 0 0 1rem;
+	padding: 0;
+}
+
 button.danger {
 	background: #dc2626;
 	color: #fff;
@@ -125,7 +180,8 @@ button.secondary {
 }
 
 @media (max-width: 768px) {
-	.ingredient-row {
+	.ingredient-row,
+	.step-row {
 		grid-template-columns: 1fr;
 	}
 
