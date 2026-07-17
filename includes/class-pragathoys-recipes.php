@@ -61,17 +61,18 @@ class Pragathoys_Recipes {
 			'labels'             => $labels,
 			'public'             => true,
 			'show_ui'            => true,
-			'show_in_menu'       => true,
+			'show_in_menu'       => false,
 			'capability_type'    => 'post',
 			'map_meta_cap'       => true,
 			'has_archive'        => true,
 			'rewrite'            => array( 'slug' => 'recipes', 'with_front' => false ),
-			'supports'           => array( 'title', 'editor', 'author', 'thumbnail', 'excerpt' ),
+			'supports'           => array( 'title', 'editor', 'author', 'thumbnail', 'excerpt', 'comments' ),
 			'show_in_rest'       => true,
 			'menu_icon'          => 'dashicons-carrot',
 			'can_export'         => true,
 			'query_var'          => true,
 			'publicly_queryable' => true,
+			'comments'           => true,
 		);
 
 		register_post_type( 'recipe', $args );
@@ -213,6 +214,11 @@ class Pragathoys_Recipes {
 	public function register_admin_menu() {
 		add_menu_page( __( 'Pragathoys Recipes', 'pragathoys-recipes' ), __( 'Pragathoys Recipes', 'pragathoys-recipes' ), 'edit_posts', 'pragathoys-recipes', array( $this, 'render_plugin_admin_page' ), 'dashicons-carrot', 25 );
 		add_submenu_page( 'pragathoys-recipes', __( 'Dashboard', 'pragathoys-recipes' ), __( 'Dashboard', 'pragathoys-recipes' ), 'edit_posts', 'pragathoys-recipes', array( $this, 'render_plugin_admin_page' ) );
+		add_submenu_page( 'pragathoys-recipes', __( 'Recipes', 'pragathoys-recipes' ), __( 'Recipes', 'pragathoys-recipes' ), 'edit_posts', 'edit.php?post_type=recipe' );
+		add_submenu_page( 'pragathoys-recipes', __( 'Categories', 'pragathoys-recipes' ), __( 'Categories', 'pragathoys-recipes' ), 'edit_posts', 'edit-tags.php?taxonomy=recipe_category&post_type=recipe' );
+		add_submenu_page( 'pragathoys-recipes', __( 'Cuisines', 'pragathoys-recipes' ), __( 'Cuisines', 'pragathoys-recipes' ), 'edit_posts', 'edit-tags.php?taxonomy=recipe_cuisine&post_type=recipe' );
+		add_submenu_page( 'pragathoys-recipes', __( 'Courses', 'pragathoys-recipes' ), __( 'Courses', 'pragathoys-recipes' ), 'edit_posts', 'edit-tags.php?taxonomy=recipe_course&post_type=recipe' );
+		add_submenu_page( 'pragathoys-recipes', __( 'Difficulties', 'pragathoys-recipes' ), __( 'Difficulties', 'pragathoys-recipes' ), 'edit_posts', 'edit-tags.php?taxonomy=recipe_difficulty&post_type=recipe' );
 		add_submenu_page( 'pragathoys-recipes', __( 'Ingredients', 'pragathoys-recipes' ), __( 'Ingredients', 'pragathoys-recipes' ), 'edit_posts', 'pragathoys-ingredients', array( $this, 'render_ingredient_admin_page' ) );
 		add_submenu_page( 'pragathoys-recipes', __( 'Suggested Ingredients', 'pragathoys-recipes' ), __( 'Suggested Ingredients', 'pragathoys-recipes' ), 'edit_posts', 'pragathoys-suggested-ingredients', array( $this, 'render_suggested_ingredients_admin_page' ) );
 	}
@@ -516,7 +522,7 @@ class Pragathoys_Recipes {
 			$redirect_page = 'pragathoys-suggested-ingredients';
 		}
 
-		wp_safe_redirect( admin_url( 'edit.php?post_type=recipe&page=' . $redirect_page ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=' . $redirect_page ) );
 		exit;
 	}
 
