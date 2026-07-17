@@ -271,7 +271,14 @@ class Pragathoys_Recipes {
 		$filters = array(
 			'keyword'            => isset( $_GET['pragathoys_keyword'] ) ? sanitize_text_field( wp_unslash( $_GET['pragathoys_keyword'] ) ) : '',
 			'food_category'      => isset( $_GET['pragathoys_food_category'] ) ? absint( wp_unslash( $_GET['pragathoys_food_category'] ) ) : 0,
+			'cuisine'            => isset( $_GET['pragathoys_cuisine'] ) ? array_map( 'absint', (array) wp_unslash( $_GET['pragathoys_cuisine'] ) ) : array(),
+			'course'             => isset( $_GET['pragathoys_course'] ) ? array_map( 'absint', (array) wp_unslash( $_GET['pragathoys_course'] ) ) : array(),
+			'difficulty'         => isset( $_GET['pragathoys_difficulty'] ) ? absint( wp_unslash( $_GET['pragathoys_difficulty'] ) ) : 0,
+			'prep_time'          => isset( $_GET['pragathoys_prep_time'] ) ? absint( wp_unslash( $_GET['pragathoys_prep_time'] ) ) : 0,
 			'cooking_time'       => isset( $_GET['pragathoys_cooking_time'] ) ? absint( wp_unslash( $_GET['pragathoys_cooking_time'] ) ) : 0,
+			'total_time'         => isset( $_GET['pragathoys_total_time'] ) ? absint( wp_unslash( $_GET['pragathoys_total_time'] ) ) : 0,
+			'servings'           => isset( $_GET['pragathoys_servings'] ) ? absint( wp_unslash( $_GET['pragathoys_servings'] ) ) : 0,
+			'calories'           => isset( $_GET['pragathoys_calories'] ) ? absint( wp_unslash( $_GET['pragathoys_calories'] ) ) : 0,
 			'ingredient_filter'  => isset( $_GET['pragathoys_ingredient_filter'] ) ? sanitize_text_field( wp_unslash( $_GET['pragathoys_ingredient_filter'] ) ) : '',
 			'user'               => isset( $_GET['pragathoys_user'] ) ? absint( wp_unslash( $_GET['pragathoys_user'] ) ) : 0,
 			'estimated_cost'     => isset( $_GET['pragathoys_estimated_cost'] ) ? floatval( wp_unslash( $_GET['pragathoys_estimated_cost'] ) ) : 0,
@@ -279,7 +286,10 @@ class Pragathoys_Recipes {
 
 		$results = $this->search_recipes( $filters );
 		$categories = get_terms( array( 'taxonomy' => 'recipe_category', 'hide_empty' => false ) );
-		$users = get_users( array( 'who' => 'authors' ) );
+		$cuisines = get_terms( array( 'taxonomy' => 'recipe_cuisine', 'hide_empty' => false ) );
+		$courses = get_terms( array( 'taxonomy' => 'recipe_course', 'hide_empty' => false ) );
+		$difficulties = get_terms( array( 'taxonomy' => 'recipe_difficulty', 'hide_empty' => false ) );
+		$users = get_users( array( 'fields' => array( 'ID', 'display_name' ), 'orderby' => 'display_name', 'order' => 'ASC', 'user_status' => 0 ) );
 
 		ob_start();
 		include PRAGATHOYS_RECIPES_PLUGIN_DIR . 'templates/recipe-search.php';
@@ -814,11 +824,47 @@ class Pragathoys_Recipes {
 			$args['s'] = $filters['keyword'];
 		}
 
-		$meta_query = array();
+		$meta_query = array( 'relation' => 'AND' );
 		if ( ! empty( $filters['cooking_time'] ) ) {
 			$meta_query[] = array(
 				'key'     => '_pragathoys_cook_time',
 				'value'   => $filters['cooking_time'],
+				'compare' => '<=',
+				'type'    => 'NUMERIC',
+			);
+		}
+
+		if ( ! empty( $filters['prep_time'] ) ) {
+			$meta_query[] = array(
+				'key'     => '_pragathoys_prep_time',
+				'value'   => $filters['prep_time'],
+				'compare' => '<=',
+				'type'    => 'NUMERIC',
+			);
+		}
+
+		if ( ! empty( $filters['total_time'] ) ) {
+			$meta_query[] = array(
+				'key'     => '_pragathoys_total_time',
+				'value'   => $filters['total_time'],
+				'compare' => '<=',
+				'type'    => 'NUMERIC',
+			);
+		}
+
+		if ( ! empty( $filters['servings'] ) ) {
+			$meta_query[] = array(
+				'key'     => '_pragathoys_servings',
+				'value'   => $filters['servings'],
+				'compare' => '<=',
+				'type'    => 'NUMERIC',
+			);
+		}
+
+		if ( ! empty( $filters['calories'] ) ) {
+			$meta_query[] = array(
+				'key'     => '_pragathoys_calories',
+				'value'   => $filters['calories'],
 				'compare' => '<=',
 				'type'    => 'NUMERIC',
 			);
@@ -841,7 +887,7 @@ class Pragathoys_Recipes {
 			);
 		}
 
-		if ( ! empty( $meta_query ) ) {
+		if ( count( $meta_query ) > 1 ) {
 			$args['meta_query'] = $meta_query;
 		}
 
@@ -851,6 +897,30 @@ class Pragathoys_Recipes {
 				'taxonomy' => 'recipe_category',
 				'field'    => 'term_id',
 				'terms'    => $filters['food_category'],
+			);
+		}
+
+		if ( ! empty( $filters['cuisine'] ) ) {
+			$tax_query[] = array(
+				'taxonomy' => 'recipe_cuisine',
+				'field'    => 'term_id',
+				'terms'    => $filters['cuisine'],
+			);
+		}
+
+		if ( ! empty( $filters['course'] ) ) {
+			$tax_query[] = array(
+				'taxonomy' => 'recipe_course',
+				'field'    => 'term_id',
+				'terms'    => $filters['course'],
+			);
+		}
+
+		if ( ! empty( $filters['difficulty'] ) ) {
+			$tax_query[] = array(
+				'taxonomy' => 'recipe_difficulty',
+				'field'    => 'term_id',
+				'terms'    => $filters['difficulty'],
 			);
 		}
 

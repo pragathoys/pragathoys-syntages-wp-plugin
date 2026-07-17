@@ -16,8 +16,49 @@
 				</select>
 			</div>
 			<div>
-				<label for="pragathoys_cooking_time"><?php esc_html_e( 'Max Cooking Time', 'pragathoys-recipes' ); ?></label>
+				<label for="pragathoys_cuisine"><?php esc_html_e( 'Cuisine', 'pragathoys-recipes' ); ?></label>
+				<select id="pragathoys_cuisine" name="pragathoys_cuisine[]" multiple>
+					<?php foreach ( $cuisines as $cuisine ) : ?>
+						<option value="<?php echo esc_attr( $cuisine->term_id ); ?>" <?php selected( in_array( $cuisine->term_id, $filters['cuisine'], true ) ); ?>><?php echo esc_html( $cuisine->name ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</div>
+			<div>
+				<label for="pragathoys_course"><?php esc_html_e( 'Course', 'pragathoys-recipes' ); ?></label>
+				<select id="pragathoys_course" name="pragathoys_course[]" multiple>
+					<?php foreach ( $courses as $course ) : ?>
+						<option value="<?php echo esc_attr( $course->term_id ); ?>" <?php selected( in_array( $course->term_id, $filters['course'], true ) ); ?>><?php echo esc_html( $course->name ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</div>
+			<div>
+				<label for="pragathoys_difficulty"><?php esc_html_e( 'Difficulty', 'pragathoys-recipes' ); ?></label>
+				<select id="pragathoys_difficulty" name="pragathoys_difficulty">
+					<option value="0"><?php esc_html_e( 'Any', 'pragathoys-recipes' ); ?></option>
+					<?php foreach ( $difficulties as $difficulty ) : ?>
+						<option value="<?php echo esc_attr( $difficulty->term_id ); ?>" <?php selected( $filters['difficulty'], $difficulty->term_id ); ?>><?php echo esc_html( $difficulty->name ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</div>
+			<div>
+				<label for="pragathoys_prep_time"><?php esc_html_e( 'Max Prep Time', 'pragathoys-recipes' ); ?></label>
+				<input type="number" id="pragathoys_prep_time" name="pragathoys_prep_time" value="<?php echo esc_attr( $filters['prep_time'] ); ?>" />
+			</div>
+			<div>
+				<label for="pragathoys_cooking_time"><?php esc_html_e( 'Max Cook Time', 'pragathoys-recipes' ); ?></label>
 				<input type="number" id="pragathoys_cooking_time" name="pragathoys_cooking_time" value="<?php echo esc_attr( $filters['cooking_time'] ); ?>" />
+			</div>
+			<div>
+				<label for="pragathoys_total_time"><?php esc_html_e( 'Max Total Time', 'pragathoys-recipes' ); ?></label>
+				<input type="number" id="pragathoys_total_time" name="pragathoys_total_time" value="<?php echo esc_attr( $filters['total_time'] ); ?>" />
+			</div>
+			<div>
+				<label for="pragathoys_servings"><?php esc_html_e( 'Servings', 'pragathoys-recipes' ); ?></label>
+				<input type="number" id="pragathoys_servings" name="pragathoys_servings" value="<?php echo esc_attr( $filters['servings'] ); ?>" />
+			</div>
+			<div>
+				<label for="pragathoys_calories"><?php esc_html_e( 'Calories', 'pragathoys-recipes' ); ?></label>
+				<input type="number" id="pragathoys_calories" name="pragathoys_calories" value="<?php echo esc_attr( $filters['calories'] ); ?>" />
 			</div>
 			<div>
 				<label for="pragathoys_ingredient_filter"><?php esc_html_e( 'Ingredients', 'pragathoys-recipes' ); ?></label>
