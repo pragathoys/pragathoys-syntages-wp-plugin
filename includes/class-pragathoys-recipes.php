@@ -159,7 +159,7 @@ class Pragathoys_Recipes {
 
 	public function register_admin_menu() {
 		add_submenu_page( 'edit.php?post_type=recipe', __( 'Recipe Ingredients', 'pragathoys-recipes' ), __( 'Ingredients', 'pragathoys-recipes' ), 'manage_options', 'pragathoys-ingredients', array( $this, 'render_ingredient_admin_page' ) );
-		add_submenu_page( 'edit.php?post_type=recipe', __( 'Recipe Categories', 'pragathoys-recipes' ), __( 'Categories', 'pragathoys-recipes' ), 'manage_options', 'edit-tags.php?taxonomy=recipe_category' );
+		add_submenu_page( 'edit.php?post_type=recipe', __( 'Suggested Ingredients', 'pragathoys-recipes' ), __( 'Suggested Ingredients', 'pragathoys-recipes' ), 'manage_options', 'pragathoys-suggested-ingredients', array( $this, 'render_suggested_ingredients_admin_page' ) );
 	}
 
 	public function render_dashboard_shortcode( $atts = array() ) {
@@ -232,6 +232,12 @@ class Pragathoys_Recipes {
 
 			$description = isset( $_POST['recipe_description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['recipe_description'] ) ) : '';
 			$steps = isset( $_POST['recipe_steps'] ) ? wp_kses_post( wp_unslash( $_POST['recipe_steps'] ) ) : '';
+			if ( empty( $steps ) ) {
+				$steps = isset( $_POST['recipe_prepare_text'] ) ? wp_kses_post( wp_unslash( $_POST['recipe_prepare_text'] ) ) : '';
+			}
+			if ( empty( $steps ) ) {
+				$steps = isset( $_POST['recipe_prepare'] ) ? wp_kses_post( wp_unslash( $_POST['recipe_prepare'] ) ) : '';
+			}
 
 			$post_data = array(
 				'post_title'   => $title,
@@ -257,6 +263,7 @@ class Pragathoys_Recipes {
 				$this->save_recipe_meta( $post_id, $_POST );
 				$this->set_recipe_taxonomies( $post_id, $_POST );
 				$this->handle_featured_image_upload( $post_id, $_FILES );
+				$this->queue_new_ingredients_as_suggestions( $post_id, $_POST, $current_user_id );
 				$this->redirect_back( array( 'recipe_saved' => 1, 'edit_recipe' => $post_id ) );
 			}
 		}
@@ -312,9 +319,21 @@ class Pragathoys_Recipes {
 			$request_id = sanitize_key( wp_unslash( $_POST['request_id'] ) );
 			$requests = $this->get_pending_ingredient_requests();
 			if ( isset( $requests[ $request_id ] ) ) {
-				wp_insert_term( $requests[ $request_id ]['name'], 'recipe_ingredient', array( 'slug' => sanitize_title( $requests[ $request_id ]['name'] ) ) );
-				$requests[ $request_id ]['status'] = 'approved';
+				$ingredient_name = $requests[ $request_id ]['name'];
+				wp_insert_term( $ingredient_name, 'recipe_ingredient', array( 'slug' => sanitize_title( $ingredient_name ) ) );
+				$user_id = intval( $requests[ $request_id ]['user_id'] );
+				unset( $requests[ $request_id ] );
 				update_option( 'pragathoys_recipe_pending_ingredients', $requests );
+				if ( $user_id ) {
+					$user = get_userdata( $user_id );
+					if ( $user && ! empty( $user->user_email ) ) {
+						wp_mail(
+							$user->user_email,
+							__( 'Your ingredient suggestion was approved', 'pragathoys-recipes' ),
+							sprintf( __( 'The ingredient "%s" has been approved and is now available for recipes.', 'pragathoys-recipes' ), $ingredient_name )
+						);
+					}
+				}
 			}
 		}
 
@@ -341,7 +360,12 @@ class Pragathoys_Recipes {
 			}
 		}
 
-		wp_safe_redirect( admin_url( 'edit.php?post_type=recipe&page=pragathoys-ingredients' ) );
+		$redirect_page = 'pragathoys-ingredients';
+		if ( in_array( $action, array( 'approve_request', 'disapprove_request', 'delete_request' ), true ) ) {
+			$redirect_page = 'pragathoys-suggested-ingredients';
+		}
+
+		wp_safe_redirect( admin_url( 'edit.php?post_type=recipe&page=' . $redirect_page ) );
 		exit;
 	}
 
@@ -467,12 +491,26 @@ class Pragathoys_Recipes {
 		if ( ! is_array( $requests ) ) {
 			$requests = array();
 		}
-		return $requests;
+		$pending_requests = array();
+		foreach ( $requests as $id => $request ) {
+			if ( isset( $request['status'] ) && 'pending' === $request['status'] ) {
+				$pending_requests[ $id ] = $request;
+			}
+		}
+		return $pending_requests;
 	}
 
 	public function submit_ingredient_request( $ingredient_name, $user_id ) {
 		$requests = $this->get_pending_ingredient_requests();
-		$request_id = 'req-' . wp_generate_uuid4();
+		if ( term_exists( $ingredient_name, 'recipe_ingredient' ) ) {
+			return;
+		}
+		foreach ( $requests as $request ) {
+			if ( strcasecmp( $request['name'], $ingredient_name ) === 0 ) {
+				return;
+			}
+		}
+		$request_id = 'req-' . uniqid();
 		$requests[ $request_id ] = array(
 			'name'         => $ingredient_name,
 			'status'       => 'pending',
@@ -480,6 +518,23 @@ class Pragathoys_Recipes {
 			'submitted_at' => current_time( 'mysql' ),
 		);
 		update_option( 'pragathoys_recipe_pending_ingredients', $requests );
+	}
+
+	public function queue_new_ingredients_as_suggestions( $post_id, $data, $user_id ) {
+		if ( empty( $data['ingredient_name'] ) || ! is_array( $data['ingredient_name'] ) ) {
+			return;
+		}
+
+		foreach ( $data['ingredient_name'] as $ingredient_name ) {
+			$ingredient_name = sanitize_text_field( wp_unslash( $ingredient_name ) );
+			if ( empty( $ingredient_name ) ) {
+				continue;
+			}
+			if ( term_exists( $ingredient_name, 'recipe_ingredient' ) ) {
+				continue;
+			}
+			$this->submit_ingredient_request( $ingredient_name, $user_id );
+		}
 	}
 
 	public function get_current_user_recipes() {
@@ -621,5 +676,15 @@ class Pragathoys_Recipes {
 		$requests = $this->get_pending_ingredient_requests();
 		$ingredients = $this->get_approved_ingredients();
 		include PRAGATHOYS_RECIPES_PLUGIN_DIR . 'templates/admin-ingredients.php';
+	}
+
+	public function render_suggested_ingredients_admin_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$requests = $this->get_pending_ingredient_requests();
+		$ingredients = $this->get_approved_ingredients();
+		include PRAGATHOYS_RECIPES_PLUGIN_DIR . 'templates/admin-suggested-ingredients.php';
 	}
 }

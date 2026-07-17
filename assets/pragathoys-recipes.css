@@ -30,8 +30,12 @@
 .pragathoys-form-grid,
 .pragathoys-search-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-	gap: 1rem;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 0.5rem;
+}
+
+.pragathoys-search-form {
+	max-width: 900px;
 }
 
 .pragathoys-recipe-form input,
@@ -66,6 +70,21 @@
 	gap: 0.5rem;
 	flex-wrap: wrap;
 	align-items: center;
+}
+
+.pragathoys-links-row {
+	display: flex;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+}
+
+.pragathoys-links-row a {
+	display: inline-block;
+	padding: 0.45rem 0.7rem;
+	background: #111827;
+	color: #fff;
+	border-radius: 999px;
+	text-decoration: none;
 }
 
 .pragathoys-recipe-list {
@@ -107,6 +126,10 @@ button.secondary {
 
 @media (max-width: 768px) {
 	.ingredient-row {
+		grid-template-columns: 1fr;
+	}
+
+	.pragathoys-search-grid {
 		grid-template-columns: 1fr;
 	}
 }

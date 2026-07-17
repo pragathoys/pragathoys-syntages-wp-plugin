@@ -43,7 +43,16 @@ $steps_text = implode( PHP_EOL, $existing_steps );
 		</div>
 	</div>
 
-	<div class="pragathoys-form-card">
+	<div class="pragathoys-card-inline">
+		<h3><?php esc_html_e( 'Quick Links', 'pragathoys-recipes' ); ?></h3>
+		<div class="pragathoys-links-row">
+			<a href="#recipe-list-section"><?php esc_html_e( 'List Recipes', 'pragathoys-recipes' ); ?></a>
+			<a href="#recipe-form-section"><?php esc_html_e( 'Add New Recipe', 'pragathoys-recipes' ); ?></a>
+			<a href="#ingredient-suggestion-section"><?php esc_html_e( 'Suggest Ingredient', 'pragathoys-recipes' ); ?></a>
+		</div>
+	</div>
+
+	<div class="pragathoys-form-card" id="recipe-form-section">
 		<h3><?php echo $editing_recipe ? esc_html__( 'Edit Recipe', 'pragathoys-recipes' ) : esc_html__( 'Create a New Recipe', 'pragathoys-recipes' ); ?></h3>
 		<form method="post" class="pragathoys-recipe-form" enctype="multipart/form-data">
 			<?php wp_nonce_field( 'pragathoys_recipe_form', 'pragathoys_recipe_nonce' ); ?>
@@ -174,23 +183,23 @@ $steps_text = implode( PHP_EOL, $existing_steps );
 				</div>
 			</div>
 
-			<div class="pragathoys-card-inline">
-				<h4><?php esc_html_e( 'Suggest a New Ingredient', 'pragathoys-recipes' ); ?></h4>
-				<form method="post" class="pragathoys-inline-request">
-					<?php wp_nonce_field( 'pragathoys_recipe_form', 'pragathoys_recipe_nonce' ); ?>
-					<input type="hidden" name="pragathoys_recipe_action" value="suggest_ingredient" />
-					<input type="text" name="ingredient_request_name" placeholder="e.g. Saffron" />
-					<button type="submit"><?php esc_html_e( 'Request Ingredient', 'pragathoys-recipes' ); ?></button>
-				</form>
-			</div>
-
 			<p>
 				<button type="submit"><?php echo $editing_recipe ? esc_html__( 'Update Recipe', 'pragathoys-recipes' ) : esc_html__( 'Create Recipe', 'pragathoys-recipes' ); ?></button>
 			</p>
 		</form>
 	</div>
 
-	<div class="pragathoys-list-card">
+	<div class="pragathoys-card-inline" id="ingredient-suggestion-section">
+		<h3><?php esc_html_e( 'Suggest a New Ingredient', 'pragathoys-recipes' ); ?></h3>
+		<form method="post" class="pragathoys-inline-request">
+			<?php wp_nonce_field( 'pragathoys_recipe_form', 'pragathoys_recipe_nonce' ); ?>
+			<input type="hidden" name="pragathoys_recipe_action" value="suggest_ingredient" />
+			<input type="text" name="ingredient_request_name" placeholder="e.g. Saffron" />
+			<button type="submit"><?php esc_html_e( 'Request Ingredient', 'pragathoys-recipes' ); ?></button>
+		</form>
+	</div>
+
+	<div class="pragathoys-list-card" id="recipe-list-section">
 		<h3><?php current_user_can( 'manage_options' ) ? esc_html_e( 'All Recipes', 'pragathoys-recipes' ) : esc_html_e( 'Your Recipes', 'pragathoys-recipes' ); ?></h3>
 		<?php if ( $recipes ) : ?>
 			<ul class="pragathoys-recipe-list">
